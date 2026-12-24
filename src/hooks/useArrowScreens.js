@@ -13,17 +13,11 @@ const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2
 // takes over immediately.
 export default function useArrowScreens(screenRef) {
   useEffect(() => {
-    // scroll snapping would yank each animation step to a snap point
-    const html = document.documentElement
-    const pauseSnap = () => html.style.setProperty('scroll-snap-type', 'none')
-    const resumeSnap = () => html.style.removeProperty('scroll-snap-type')
-
     let frame = 0
     const stop = () => {
       if (!frame) return
       cancelAnimationFrame(frame)
       frame = 0
-      resumeSnap()
     }
 
     function walkTo(to) {
@@ -32,7 +26,6 @@ export default function useArrowScreens(screenRef) {
         window.scrollTo({ top: to, behavior: 'auto' })
         return
       }
-      pauseSnap()
       const from = window.scrollY
       let start = null
       const step = (now) => {
@@ -40,7 +33,6 @@ export default function useArrowScreens(screenRef) {
         const t = Math.min(1, (now - start) / WALK_MS)
         window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'auto' })
         frame = t < 1 ? requestAnimationFrame(step) : 0
-        if (!frame) resumeSnap()
       }
       frame = requestAnimationFrame(step)
     }
