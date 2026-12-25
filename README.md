@@ -116,3 +116,21 @@ uses the drawing's palette (green page, light panels) in light and dark mode.
 On Vercel, import this repo same as before, but this time the **Framework Preset**
 will auto-detect as **Vite** (not "Other" like the static HTML version) — leave
 the build command and output directory as their defaults (`npm run build`, `dist`).
+
+## Page titles, link previews and search
+
+Each page's tab title and description live in `src/data/pageMeta.js` (case
+studies use their `title`, `at` and `summary` from `caseStudies.js`). The site's
+address is set there too: change `site.url` if the domain changes.
+
+`npm run build` runs `vite build`, then `scripts/prerender.mjs`, which writes a
+`dist/<page>/index.html` for every page with its own title, description and
+link preview tags, puts each case study's text in its HTML, and adds
+`sitemap.xml` and `robots.txt`. The app replaces that HTML when it loads.
+
+The favicons (`public/favicon.ico`, `favicon-32.png`, `icon-192.png`,
+`apple-touch-icon.png`) are the mahjong tiles, and the link preview picture is
+`public/og-image.png` (1200 × 630).
+
+`npm run preview` only serves a prerendered page at an address that ends in a
+slash (`/work/snaily/`); Vercel serves it at `/work/snaily` too.
