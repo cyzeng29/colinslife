@@ -21,16 +21,28 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', unlock, { once: true })
 }
 
-export function playNote(freq, { volume = 0.12, duration = 1.4 } = {}) {
+export const midiToFreq = (midi) => 440 * 2 ** ((midi - 69) / 12)
+
+// `delay` is in seconds from now, for notes that must land exactly on a beat.
+// `muffled` is a dull, quiet thud, for a note nobody caught.
+// Returns a way to hush the note early (or nothing, if it never sounded).
+export function playNote(freq, { volume = 0.12, duration = 1.4, delay = 0, muffled = false } = {}) {
   // Still locked (no click yet): stay silent instead of queuing a stray sound
   if (!ctx || ctx.state !== 'running') return
 
-  const now = ctx.currentTime
+  const now = ctx.currentTime + delay
   const master = ctx.createGain()
   master.gain.setValueAtTime(0.0001, now)
   master.gain.exponentialRampToValueAtTime(volume, now + 0.015)
   master.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-  master.connect(ctx.destination)
+  if (muffled) {
+    const dull = ctx.createBiquadFilter()
+    dull.type = 'lowpass'
+    dull.frequency.value = 420
+    master.connect(dull).connect(ctx.destination)
+  } else {
+    master.connect(ctx.destination)
+  }
 
   // A triangle wave for body, plus a quieter sine an octave up for shimmer
   const partials = [
@@ -47,4 +59,11 @@ export function playNote(freq, { volume = 0.12, duration = 1.4 } = {}) {
     osc.start(now)
     osc.stop(now + duration + 0.05)
   })
+
+  return () => {
+    const at = ctx.currentTime
+    if (master.gain.cancelAndHoldAtTime) master.gain.cancelAndHoldAtTime(at)
+    else master.gain.cancelScheduledValues(at)
+    master.gain.setTargetAtTime(0.0001, at, 0.03)
+  }
 }

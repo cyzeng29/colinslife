@@ -777,6 +777,45 @@ export const about = {
   ],
 }
 
+// The fetch game, on the create page
+export const create = {
+  title: 'fetch',
+  intro: 'help kora catch frisbees and paint a picture.',
+  practice: 'try one throw',
+  pick: 'pick a song',
+  loading: 'finding the songs',
+  empty: 'no songs here yet',
+  failed: "couldn't load that. try again?",
+  // What to do, for whichever way the visitor is playing. `guided` is a song
+  // with a scene, which dots the line to follow; `free` is any other song.
+  hints: {
+    guided: { mouse: 'trace the dotted line with your cursor. kora follows it.', touch: 'press and trace the dotted line. kora follows it.' },
+    free: { mouse: 'move your cursor to the ring before the frisbee lands.', touch: 'press and drag to the ring before the frisbee lands.' },
+    keyboard: 'press "paint it for me" before each frisbee lands.',
+  },
+  paused: 'paused',
+  replaying: 'watching it back',
+  caught: 'caught', // under the count, as in 12 / 55
+  result: (caught, total) => `kora caught ${caught} of ${total}`,
+  practiceTitle: 'one practice throw',
+  practiceDone: "that's it. during the song, paint before the frisbee lands.",
+  buttons: {
+    pause: 'pause',
+    resume: 'resume',
+    assist: 'paint it for me',
+    songs: 'other songs',
+    save: 'save painting',
+    again: 'play again',
+    replay: 'watch it back',
+    start: 'start playing',
+    retry: 'try again',
+  },
+  progress: 'song progress',
+  canvas: (title) => `painting for ${title}: paint a line to the frisbee's shadow`,
+  unavailable: 'painting needs a browser with canvas support',
+  asleep: 'kora, asleep on her bed',
+}
+
 // The full sketchbook, opened from the desk on Home: the About page's art,
 // with the ink drawings gathered a few to a page. A page with `items` holds
 // several pieces; the grid view lists every piece on its own.

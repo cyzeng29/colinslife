@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import App from '../App.jsx'
 
@@ -40,5 +41,22 @@ describe('App routes', () => {
     )
     expect(screen.getByRole('heading', { level: 3, name: 'Dietrich Lab, Duke University' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'experience' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('names each page in the tab title and description', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/work/ashbya-genome-database']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(document.title).toBe('Genome Database @ Dietrich Lab | Colin Zeng')
+    expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute(
+      'content',
+      expect.stringContaining('genome database'),
+    )
+
+    await user.click(screen.getByRole('link', { name: 'about' }))
+    expect(document.title).toBe('About | Colin Zeng')
   })
 })

@@ -11,10 +11,12 @@ import { InkFilters } from './components/Doodles.jsx'
 import { LightboxProvider } from './components/Lightbox.jsx'
 import { PluckProvider } from './components/PluckProvider.jsx'
 import useScrollToTopOnNavigate from './hooks/useScrollToTopOnNavigate.js'
+import useDocumentMeta from './hooks/useDocumentMeta.js'
 
 export default function App() {
   const location = useLocation()
   useScrollToTopOnNavigate()
+  useDocumentMeta(location.pathname)
 
   return (
     <LightboxProvider>

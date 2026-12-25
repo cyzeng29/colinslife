@@ -1,10 +1,14 @@
+import FetchGame from '../components/create/FetchGame.jsx'
+import usePianoHeight from '../hooks/usePianoHeight.js'
+
 export default function Create() {
+  usePianoHeight() // sets --piano-h, so the game can fill the window below the piano
   return (
-    <section className="page-content create" aria-labelledby="create-label">
-      <h2 className="section-label mono" id="create-label">
+    <section className="fetch-page" aria-labelledby="create-label">
+      <h2 className="sr-only" id="create-label">
         create
       </h2>
-      <p className="create-soon">something fun goes here · soon</p>
+      <FetchGame />
     </section>
   )
 }

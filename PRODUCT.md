@@ -23,7 +23,7 @@ The site is itself evidence of the claim in the intro ("I like taking the things
 
 ## Operating Context
 
-- Four routes: `/` (Home: a landing drawn by Colin, with a sidebar, piano strings and his pixel character, a bridge into a desk of hobbies with pop-ups for the backpack's skills and the globe's places explored, then case studies), `/work/list` (Recruiter Mode: one line and the skills gained for each role and project, with the resume and contact links up top), `/about` (bio and an interests "desk"), `/create` (a placeholder for something fun).
+- Four routes: `/` (Home: a landing drawn by Colin, with a sidebar, piano strings and his pixel character, a bridge into a desk of hobbies with pop-ups for the backpack's skills and the globe's places explored, then case studies), `/work/list` (Recruiter Mode: one line and the skills gained for each role and project, with the resume and contact links up top), `/about` (bio and an interests "desk"), `/create` (a full-window game where the visitor paints a thin green line for Kora to run, catching frisbees that play a song's main notes, and the line becomes a drawing such as a river; one optional practice throw teaches it first).
 - A recruiter usually lands on `/` or is deep-linked to `/work`. The intro video plays only on `/`, once per session, and never under reduced motion.
 - All content lives in `src/data/content.js`. Colin adds entries and images there without editing JSX, and future work must keep that workflow.
 - Deployed on Vercel as a Vite static build.

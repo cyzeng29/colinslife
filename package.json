@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "layers": "node scripts/trim-layers.mjs",
-    "land": "node scripts/build-land-dots.mjs"
+    "land": "node scripts/build-land-dots.mjs",
+    "songs": "node scripts/build-songs.mjs",
+    "sprites": "node scripts/build-game-sprites.mjs",
+    "figures": "node scripts/build-figures.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -22,6 +25,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@tonejs/midi": "^2.0.28",
     "@vitejs/plugin-react": "^4.3.1",
     "d3-geo": "^3.1.1",
     "gh-pages": "^6.3.0",

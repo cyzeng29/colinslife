@@ -6,7 +6,8 @@ import usePianoHeight from '../hooks/usePianoHeight.js'
 import useSectionSpy from '../hooks/useSectionSpy.js'
 import { caseStudies, findCaseStudy } from '../data/caseStudies.js'
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// (guarded so scripts/prerender.mjs can render the page without a window)
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // A picture that enlarges in the lightbox
 function Photo({ image, className = '' }) {

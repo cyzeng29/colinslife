@@ -3806,9 +3806,480 @@ h2.section-label {
     transform: translateX(-50%);
   }
 }
-.create-soon {
+/* The fetch game fills the window below the piano. Its type follows the sidebar's
+   facts: drawn display letters for what matters, softer text for the rest. */
+.page:has(> .fetch-page) {
+  padding-top: 0;
+}
+.fetch-page {
+  position: relative;
+  box-sizing: border-box;
+  height: calc(100svh - var(--piano-h, 64px));
+  min-height: 360px;
+  /* the piano's green band hangs this far below it (.piano-wrap::before) */
+  padding-top: calc(0.6 * var(--gutter));
+  overflow: hidden;
+  background: var(--key-white);
+  font-size: 16px;
   color: var(--ink-soft);
+}
+.fetch-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.fetch-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+/* The paint and field stay centred at a size where the BOARD part fits exactly;
+   the rest of the 2000 x 1200 surface runs off the edges (see board.js) */
+.fetch-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2 * min(100cqw, 100cqh * 5 / 3));
+  aspect-ratio: 5 / 3;
+  transform: translate(-50%, -50%);
+}
+.fetch-canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.fetch-field {
+  pointer-events: none;
+}
+/* One footer, set apart from the paper as a panel. On top, the one line that
+   says what to do; below, the song and its progress, the controls, the count. */
+.fetch-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'prompt prompt prompt'
+    'now actions tally';
+  align-items: center;
+  gap: 10px 24px;
+  /* tall enough for its tallest state, so the field doesn't move when the song ends */
+  min-height: 128px;
+  box-sizing: border-box;
+  padding: 12px clamp(14px, 2.5vw, 36px) 16px;
+  border-top: 2px solid var(--ink);
+  background: #f8f8f5;
+  color: var(--ink);
+}
+/* what to do now, where the eye lands first */
+.fetch-prompt {
+  grid-area: prompt;
+  justify-self: center;
+  margin: 0;
+  padding: 6px 18px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink);
+  background: rgba(91, 107, 69, 0.14);
+  border-radius: 999px;
+}
+.fetch-now {
+  grid-area: now;
+  min-width: 0;
+}
+.fetch-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+}
+.fetch-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  color: var(--ink);
+}
+.fetch-time {
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+/* a line that fills as the song plays, with a frisbee riding its end */
+.fetch-progress {
+  --played: 0;
+  position: relative;
+  max-width: 340px;
+  height: 18px;
+  margin: 3px 16px 0 0;
+}
+.fetch-progress::before,
+.fetch-progress-line {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 4px;
+  background: rgba(46, 51, 32, 0.2);
+}
+.fetch-progress-line {
+  background: var(--olive);
+  transform: scaleX(var(--played));
+  transform-origin: left center;
+}
+.fetch-progress-disc {
+  position: absolute;
+  left: calc(var(--played) * 100%);
+  top: 50%;
+  width: 32px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.fetch-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+/* the count of catches: a big number, with what it counts under it */
+.fetch-tally {
+  grid-area: tally;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  line-height: 1.1;
+}
+.fetch-count {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.fetch-count strong {
+  font-weight: 400;
+  font-size: 32px;
+  color: var(--ink);
+}
+.fetch-count-label {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.fetch-bar .fetch-button {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--key-white);
+}
+.fetch-bar .fetch-button:hover {
+  background: rgba(91, 107, 69, 0.18);
+}
+/* pause and resume carry their sign as well as the word */
+.fetch-button.has-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.fetch-button.has-icon::before {
+  content: '';
+  box-sizing: border-box;
+  width: 11px;
+  height: 14px;
+}
+.fetch-button.is-pause::before {
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+.fetch-button.is-play::before {
+  border-left: 11px solid currentColor;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+/* the end: the result is what the footer says */
+.fetch-bar.is-finished .fetch-prompt {
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.2;
+  background: none;
+}
+.fetch-bar.is-finished .fetch-title {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+@media (max-width: 760px) {
+  .fetch-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'prompt prompt'
+      'now tally'
+      'actions actions';
+    gap: 8px 12px;
+    min-height: 0;
+    padding: 10px 12px 12px;
+  }
+  .fetch-prompt {
+    padding: 5px 12px;
+    font-size: 15px;
+    border-radius: 14px;
+  }
+  .fetch-actions {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .fetch-count strong {
+    font-size: 26px;
+  }
+  .fetch-bar .fetch-button {
+    min-height: 40px;
+    padding: 0 13px;
+    font-size: 16px;
+  }
+}
+.fetch-button {
+  min-height: 38px;
+  padding: 0 16px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: var(--cursor-pointer);
+}
+.fetch-button:hover {
+  background: var(--rule);
+}
+.fetch-button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.fetch-button[aria-disabled='true'] {
+  opacity: 0.45;
+  background: none;
+  cursor: var(--cursor-dot);
+}
+/* the one to press first */
+.fetch-button.is-primary {
+  color: var(--key-white);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.fetch-button.is-primary:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+.fetch-bar .fetch-button.is-primary {
+  color: var(--key-white);
+  background: var(--ink);
+}
+.fetch-bar .fetch-button.is-primary:hover {
+  background: var(--olive);
+  border-color: var(--olive);
+}
+.fetch-bar .fetch-button.is-quiet {
+  border-color: transparent;
+  background: none;
+}
+/* there if wanted */
+.fetch-button.is-quiet {
+  padding: 0 8px;
+  color: var(--ink-soft);
+  border-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+.fetch-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  text-align: center;
+}
+.fetch-picker h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(30px, 5vw, 56px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+.fetch-picker-kora {
+  width: clamp(96px, 14vw, 150px);
+  height: auto;
+  margin-bottom: -8px;
+}
+.fetch-picker h4 {
+  margin: 14px 0 0;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.fetch-picker p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.45;
+}
+.fetch-songs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fetch-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+/* the drawing the line makes, appearing at the end */
+.fetch-art {
+  opacity: 0;
+  transition: opacity 1400ms ease;
+}
+.fetch-art.is-shown {
+  opacity: 1;
+}
+.fetch-shadow {
+  fill: var(--ink);
+  fill-opacity: 0.42;
+}
+/* the line has reached it: she'll make this catch */
+.fetch-shadow.is-reached {
+  fill: var(--olive);
+  fill-opacity: 0.8;
+}
+/* the one after: smaller, fainter and dashed, a preview and not yet the place to go */
+.fetch-shadow.is-next {
+  fill-opacity: 0.08;
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+/* where the frisbee will land, full size from the start */
+.fetch-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.7;
+  stroke-width: 2.5;
+}
+/* reached: the outline opens into petals and stays that way until the catch */
+.fetch-ring.is-ready {
+  fill: var(--olive);
+  fill-opacity: 0.14;
+  stroke: var(--olive);
+  stroke-opacity: 1;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+/* the line still to paint, as far as the current spot and no further */
+.fetch-guide {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 12;
+}
+/* where the brush is waiting: the line is traced on from here */
+.fetch-guide-tip {
+  fill: #3f7d55;
+  fill-opacity: 0.25;
+  stroke: #3f7d55;
+  stroke-width: 3;
+}
+.fetch-machine {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.fetch-machine-group.is-firing .fetch-machine {
+  animation: fetch-pop 180ms ease-out;
+}
+@keyframes fetch-pop {
+  40% { transform: scale(1.1, 0.82); }
+  70% { transform: scale(0.94, 1.1); }
+}
+.fetch-kora.is-asleep {
+  display: none;
+}
+.fetch-kora image {
+  visibility: hidden;
+}
+.fetch-kora image.is-current {
+  visibility: visible;
+}
+.fetch-kora-inner {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.fetch-kora.is-catching .fetch-kora-inner {
+  animation: fetch-hop 280ms ease-out;
+}
+.fetch-kora.is-missing .fetch-kora-inner {
+  animation: fetch-tilt 320ms ease-out;
+}
+@keyframes fetch-hop {
+  45% { transform: translateY(-16px); }
+}
+@keyframes fetch-tilt {
+  50% { transform: rotate(12deg); }
+}
+.fetch-burst {
+  fill: none;
+  stroke: var(--olive);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: fetch-burst 340ms ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes fetch-burst {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+.fetch-asleep {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  width: min(17%, 230px);
+  aspect-ratio: 717 / 322;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fetch-machine-group.is-firing .fetch-machine,
+  .fetch-kora.is-catching .fetch-kora-inner,
+  .fetch-kora.is-missing .fetch-kora-inner {
+    animation: none;
+  }
+  .fetch-burst {
+    animation-duration: 1ms;
+  }
+  .fetch-canvas,
+  .fetch-art {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
